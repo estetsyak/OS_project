@@ -1,0 +1,102 @@
+===== Allrun =====
+--- oneStepGlobal_2D_lam_or2_cor1/Allrun	2026-12-14 18:34:49.438408463 +0300
++++ oneStepGlobal_2D_task/Allrun	2026-12-14 18:03:34.925421996 +0300
+@@ -4,14 +4,18 @@
+ # Source tutorial run functions
+ . $WM_PROJECT_DIR/bin/tools/RunFunctions
+ 
+-runApplication blockMesh
++for field in 0/*.orig; do
++    [ -f "${field%.orig}" ] || cp "$field" "${field%.orig}"
++done
+ 
+ paraFoam -builtin -touch
+ 
++runApplication blockMesh
++
++runApplication createPatch
++
+ runApplication setFields
+ 
+ runApplication foamRun
+ 
+-runApplication -s mySampling foamPostProcess -latestTime -func mySampleDict
+-
+ # ----------------------------------------------------------------- end-of-file
+===== system/blockMeshDict =====
+--- oneStepGlobal_2D_lam_or2_cor1/system/blockMeshDict	2026-12-14 19:31:19.399953254 +0300
++++ oneStepGlobal_2D_task/system/blockMeshDict	2026-12-14 18:03:35.282837049 +0300
+@@ -97,3 +97,5 @@
+ );
+ 
+ mergePatchPairs ();
++
++// ************************************************************************* //
+===== system/decomposeParDict =====
+--- oneStepGlobal_2D_lam_or2_cor1/system/decomposeParDict	2026-12-14 18:34:49.445213696 +0300
++++ oneStepGlobal_2D_task/system/decomposeParDict	2026-12-14 20:22:24.572840772 +0300
+@@ -15,13 +15,13 @@
+ // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+ 
+ 
+-numberOfSubdomains 4;
++numberOfSubdomains 8;
+ 
+ method             simple;
+ 
+ simpleCoeffs
+ {
+-    n              (4 1 1);
++    n              (8 1 1);
+ }
+ 
+ // ************************************************************************* //
+===== system/functions =====
+--- oneStepGlobal_2D_lam_or2_cor1/system/functions	2026-12-14 18:34:49.445588596 +0300
++++ oneStepGlobal_2D_task/system/functions	2026-12-14 18:49:56.229561732 +0300
+@@ -16,4 +16,5 @@
+ 
+ #includeFunc Qdot
+ 
++
+ // ************************************************************************* //
+===== system/fvSchemes =====
+--- oneStepGlobal_2D_lam_or2_cor1/system/fvSchemes	2026-12-14 18:53:51.974559302 +0300
++++ oneStepGlobal_2D_task/system/fvSchemes	2026-12-14 18:41:11.218148361 +0300
+@@ -41,7 +41,7 @@
+     //     H2O             limitedLinear01 1;
+     //     h               limitedLinear 1;
+     // };
+-    
++
+     // div(phi,epsilon) Gauss limitedLinear 1;
+     // div(phi,k) Gauss limitedLinear 1;
+     // div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
+@@ -64,7 +64,7 @@
+     reconstruct(U)   vanLeerV; //linearUpwindV grad(U); //upwind; //vanLeerV;
+     reconstruct(T)   vanLeer;
+     reconstruct(Yi)  vanLeer;
+-        
++
+     // reconstruct(rho) linearUpwind grad(U);
+     // reconstruct(U)   linearUpwindV grad(U); //upwind; //vanLeerV;
+     // reconstruct(T)   linearUpwind grad(U);
+@@ -78,4 +78,4 @@
+ }
+ 
+ 
+-// ************************************************************************* //
++// ************************************************************************* //
+\ No newline at end of file
+===== system/fvSolution =====
+--- oneStepGlobal_2D_lam_or2_cor1/system/fvSolution	2026-12-14 18:58:33.169951251 +0300
++++ oneStepGlobal_2D_task/system/fvSolution	2026-12-14 18:33:35.988068041 +0300
+@@ -39,7 +39,7 @@
+         // tolerance       1e-12;
+         // relTol          0.1;
+     }
+-    
++
+ 
+     "e.*"
+     {

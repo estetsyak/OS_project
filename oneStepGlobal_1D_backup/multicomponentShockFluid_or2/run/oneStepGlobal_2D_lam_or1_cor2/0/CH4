@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      CH4;
+}
+#include "$FOAM_CASE/constant/mixtureParams"
+
+dimensions      [];
+
+internalField   uniform $YCH4; //вычеслен для стереохимии 
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    inlet
+    {
+        type            zeroGradient; //жесткая стенка
+    }
+
+    walls
+    {
+        type            zeroGradient; //жесткая стенка
+    }
+
+    outlet
+    {
+        type            advective; //открытый выход для незвуковой хар-ки
+        fieldInf        $YCH4; 	//from internalField
+        lInf            $L; // длина домена, пролета волны до стенки
+        value           $internalField;
+    }
+
+    empty
+    {
+        type            empty; //симметрия, редукция размерности
+    }
+}
+// ************************************************************************* //

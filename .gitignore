@@ -1,0 +1,41 @@
+# Hidden files
+.*
+# Compilation files
+*.o
+*.dep
+darwin*
+linux*
+lnInclude*
+*.swp
+*~
+# Run files
+log*
+dynamicCode
+polyMesh
+faMesh
+boundary
+postProcessing
+processor*
+[1-9]*
+0.[0-9]*
+*.gz
+*.foam
+*.msh
+*.obj
+cellLevel
+uniform
+# Results files
+*.vtk
+*.vtk.series
+*.log
+*.dat
+# Graphics
+*.pdf
+*.eps
+*.png
+*.jpg
+*.avi
+*.mp4
+_*
+*:Zone.Identifier
+*.bak

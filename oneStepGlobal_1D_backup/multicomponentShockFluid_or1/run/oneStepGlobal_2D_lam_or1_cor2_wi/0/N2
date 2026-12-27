@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      N2;
+}
+#include "$FOAM_CASE/constant/mixtureParams"
+
+dimensions      [];
+
+internalField   uniform $YN2target;
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    inlet
+    {
+        type            zeroGradient;
+    }
+
+    walls
+    {
+        type            zeroGradient;
+    }
+
+    outlet
+    {
+        type            advective;
+        fieldInf        $YN2target; 		//from internalField
+        lInf            $L; // длина домена, пролета волны до стенки
+        value           $internalField;
+    }
+
+    empty
+    {
+        type            empty;
+    }
+}
+// ************************************************************************* //

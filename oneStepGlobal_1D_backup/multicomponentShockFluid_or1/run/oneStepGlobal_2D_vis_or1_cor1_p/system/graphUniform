@@ -1,0 +1,14 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      graphUniform;
+}
+
+start           (0 0 0);
+end             (0.4 0 0);
+nPoints         4000;
+fields          (T U p O2);
+axis            x;
+#includeEtc "caseDicts/postProcessing/graphs/graphUniform.cfg"

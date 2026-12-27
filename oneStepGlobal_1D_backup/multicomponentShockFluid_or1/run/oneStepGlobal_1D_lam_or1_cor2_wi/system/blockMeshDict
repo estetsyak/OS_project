@@ -1,0 +1,58 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+convertToMeters 1;
+
+// 1D CJ-тест: L = 0.05 м, dx = 2 мкм (N1/2 = l1/2/dx = 20)
+// по y и z — по одной ячейке (empty на всех четырёх боковых гранях)
+vertices
+(
+    (0      -0.0025 -0.025)   // 0
+    (0.05   -0.0025 -0.025)   // 1
+    (0.05    0.0025 -0.025)   // 2
+    (0       0.0025 -0.025)   // 3
+    (0      -0.0025  0.025)   // 4
+    (0.05   -0.0025  0.025)   // 5
+    (0.05    0.0025  0.025)   // 6
+    (0       0.0025  0.025)   // 7
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (25000 1 1) simpleGrading (1 1 1)
+);
+
+edges ();
+
+boundary
+(
+    inlet
+    {
+        type wall;               // закрытый левый торец
+        faces ((0 3 7 4));
+    }
+
+    outlet
+    {
+        type patch;              // waveTransmissive задаётся в 0/p
+        faces ((1 2 6 5));
+    }
+
+    empty
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)   // z = -0.001
+            (4 5 6 7)   // z = +0.001
+            (0 1 5 4)   // y = -0.0025
+            (2 6 7 3)   // y = +0.0025
+        );
+    }
+);
+
+mergePatchPairs ();

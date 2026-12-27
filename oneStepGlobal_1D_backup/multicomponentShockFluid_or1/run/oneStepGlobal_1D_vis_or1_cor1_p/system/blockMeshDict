@@ -1,0 +1,61 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+convertToMeters 1;
+
+// 1D-труба для CJ-валидации
+// dx = 0.01 мм (20 ячеек на индукционную длину 0.1988 мм из ZND)
+// L = 0.1 м -> 10 000 ячеек, по y и z по одной ячейке (обе empty)
+// Время пробега фронта: 0.1 м / 2390 м/с ~ 42 мкс -> endTime 5e-5 с
+
+vertices
+(
+    (0      0      0)        // 0
+    (0.1    0      0)        // 1
+    (0.1    0.001 0)        // 2
+    (0      0.001 0)        // 3
+    (0      0      0.001)   // 4
+    (0.1    0      0.001)   // 5
+    (0.1    0.001 0.001)   // 6
+    (0      0.001 0.001)   // 7
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (10000 1 1) simpleGrading (1 1 1)
+);
+
+edges ();
+
+boundary
+(
+    inlet
+    {
+        type wall;
+        faces ((0 4 7 3));
+    }
+
+    outlet
+    {
+        type patch;
+        faces ((1 2 6 5));
+    }
+
+    empty
+    {
+        type empty;
+        faces
+        (
+            (0 1 5 4)   // y = 0
+            (3 7 6 2)   // y = 0.001
+            (0 3 2 1)   // z = 0
+            (4 5 6 7)   // z = 0.001
+        );
+    }
+);
+
+mergePatchPairs ();

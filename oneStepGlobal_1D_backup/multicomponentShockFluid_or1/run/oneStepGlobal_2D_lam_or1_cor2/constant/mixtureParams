@@ -1,0 +1,81 @@
+// ================================================================
+// Параметры смеси CH4/O2/N2. Задающий параметр - YN2target.
+// Ссылки внутри строк ТОЛЬКО в фигурных скобках ${var}:
+// голый $var/ трактуется как путь в подобсловарь и не раскрывается.
+// ================================================================
+
+YN2target 0.5;
+nuO2      2;
+L	0.2;
+A        5.2e11;
+beta     0;
+Ta       14906;
+    
+WCH4 16.0428;
+WO2  31.9988;
+WN2  28.0134;
+WCO2 44.0095;
+WH2O 18.0153;
+
+CpCH4_0 2222;
+CpO2_0  918;
+CpN2_0  1040;
+
+T0  298.15;
+p0  101325;
+
+// ------------------ Свежая смесь ------------------
+//Wtop    //#calc "${WCH4} + ${nuO2}*${WO2}";                                   // 80.04
+//alphaN2 //#calc "(1/${YN2target} - 1)*(${WCH4} + ${nuO2}*${WO2})/${WN2}";     // 2.8572
+YCH4    0.10022; //#calc "(1 - ${YN2target})*${WCH4}/(${WCH4} + ${nuO2}*${WO2})";
+YO2     0.39978; //#calc "(1 - ${YN2target})*${nuO2}*${WO2}/(${WCH4} + ${nuO2}*${WO2})";
+// ------------------ Продукты ------------------
+//Wprod   //#calc "${WCO2} + 2*${WH2O}";                                        // 80.04
+YCO2    0.27492; //#calc "(1 - ${YN2target})*${WCO2}/(${WCO2} + 2*${WH2O})";           
+YH2O    0.22508; //#calc "(1 - ${YN2target})*2*${WH2O}/(${WCO2} + 2*${WH2O})";        
+
+// ------------------ Производные ------------------
+//Wmix //#calc "1/(${YN2target}/${WN2} + (1 - ${YN2target})*(1 + ${nuO2})/(${WCH4} + ${nuO2}*${WO2}))"; // 27.331
+//Rmix //#calc "8314.46*(${YN2target}/${WN2} + (1 - ${YN2target})*(1 + ${nuO2})/(${WCH4} + ${nuO2}*${WO2}))"; // 304.22
+
+//Cp0 #calc "(1 - ${YN2target})*(${WCH4}*${CpCH4_0} + ${nuO2}*${WO2}*${CpO2_0})/(${WCH4} + ${nuO2}*${WO2}) + ${YN2target}*${CpN2_0}"; // 1109.7
+
+gamma0 1.3777;
+//#codeStream
+//{
+ //   code
+   // #{
+     //   const scalar W1 = dict.lookup<scalar>("WCH4");
+       // const scalar W2 = dict.lookup<scalar>("WO2");
+//        const scalar W3 = dict.lookup<scalar>("WN2");
+  //      const scalar nu = dict.lookup<scalar>("nuO2");
+    //    const scalar y  = dict.lookup<scalar>("YN2target");
+      //  const scalar Wt = W1 + nu*W2;
+        //const scalar Cp0 =
+          //  (1 - y)*(W1*dict.lookup<scalar>("CpCH4_0")
+            //       + nu*W2*dict.lookup<scalar>("CpO2_0"))/Wt
+//          + y*dict.lookup<scalar>("CpN2_0");
+  //      const scalar Rmix = 8314.46*(y/W3 + (1 - y)*(1 + nu)/Wt);
+   //     os << (Cp0/(Cp0 - Rmix));   // 1.3777
+    //#};
+//};
+
+//c0
+//#codeStream
+//{
+  //  code
+    //#{
+      //  const scalar W1 = dict.lookup<scalar>("WCH4");
+        //const scalar W2 = dict.lookup<scalar>("WO2");
+//        const scalar W3 = dict.lookup<scalar>("WN2");
+  //      const scalar nu = dict.lookup<scalar>("nuO2");
+    //    const scalar y  = dict.lookup<scalar>("YN2target");
+      //  const scalar Wt = W1 + nu*W2;
+        //const scalar Cp0 =
+//            (1 - y)*(W1*dict.lookup<scalar>("CpCH4_0")
+  //                 + nu*W2*dict.lookup<scalar>("CpO2_0"))/Wt
+    //      + y*dict.lookup<scalar>("CpN2_0");
+      //  const scalar Rmix = 8314.46*(y/W3 + (1 - y)*(1 + nu)/Wt);
+        //os << sqrt(Rmix*dict.lookup<scalar>("T0")*Cp0/(Cp0 - Rmix));   // 353.5
+  //  #};
+//};
